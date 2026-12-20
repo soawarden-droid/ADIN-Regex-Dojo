@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADIN Regex Dojo — learn regex by doing</title>
+<meta name="description" content="Regex looks like magic symbols. Learn it level by level, with live highlighting, a plain-words explainer, and real-task recipes. Free, offline, by ADIN.">
+<style>
+:root{
+  --bg:#0b0f17; --panel:#121826; --panel2:#171f31; --line:#24304a;
+  --text:#e8edf7; --muted:#9aa7c2; --accent:#4da3ff; --accent2:#ffb454;
+  --good:#3ddc97; --bad:#ff6b7a; --mark:#ffd166; --marktext:#1a1405;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 64px}
+header{padding:40px 0 8px;text-align:center}
+.logo{font-weight:800;letter-spacing:.35em;color:var(--accent);font-size:13px}
+h1{margin:6px 0 4px;font-size:clamp(30px,6vw,46px);line-height:1.1}
+.sub{color:var(--muted);max-width:640px;margin:0 auto}
+nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:22px 0 6px}
+nav a{color:var(--text);text-decoration:none;background:var(--panel2);border:1px solid var(--line);
+  padding:7px 14px;border-radius:999px;font-size:14px}
+nav a:hover{border-color:var(--accent)}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  padding:22px;margin:22px 0}
+h2{margin:0 0 4px;font-size:24px}
+h3{margin:18px 0 6px;font-size:17px}
+.lead{color:var(--muted);margin:0 0 16px}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 5px;font-weight:600;
+  letter-spacing:.04em;text-transform:uppercase}
+input[type=text],textarea,select{width:100%;background:#0d1322;color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+input.mono,textarea.mono{font-family:var(--mono)}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.row>*{flex:1;min-width:140px}
+.flags{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+.flags label{display:flex;gap:6px;align-items:center;text-transform:none;letter-spacing:0;
+  font-size:14px;color:var(--text);margin:0;font-weight:500;cursor:pointer}
+.flags input{width:18px;height:18px;accent-color:var(--accent)}
+.flags code{font-family:var(--mono);color:var(--accent2)}
+button{background:var(--accent);color:#06121f;border:0;border-radius:10px;padding:11px 18px;
+  font-size:15px;font-weight:700;cursor:pointer}
+button:hover{filter:brightness(1.1)}
+button.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+button.small{padding:7px 12px;font-size:13px}
+.preview{background:#0d1322;border:1px solid var(--line);border-radius:10px;padding:14px;
+  font-family:var(--mono);white-space:pre-wrap;word-break:break-word;min-height:56px;margin-top:6px}
+mark{background:var(--mark);color:var(--marktext);border-radius:3px;padding:0 1px}
+mark.alt{background:var(--accent);color:#06121f}
+.msg{border-radius:10px;padding:11px 14px;margin-top:12px;font-size:15px;display:none}
+.msg.show{display:block}
+.msg.err{background:#2a1218;border:1px solid #5c2230;color:#ffb3bc}
+.msg.warn{background:#2a2110;border:1px solid #5c4a1e;color:#ffd9a0}
+.msg.ok{background:#0f2a1e;border:1px solid #1e5c40;color:#a7f0cd}
+.count{font-weight:700;color:var(--accent2)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.05em}
+td code,code.inline{font-family:var(--mono);color:var(--accent2);background:#0d1322;
+  padding:1px 6px;border-radius:5px;word-break:break-all}
+.explain td:first-child{white-space:nowrap}
+.levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:14px 0}
+.level-btn{background:var(--panel2);border:1px solid var(--line);color:var(--text);
+  border-radius:12px;padding:12px;text-align:left;font-weight:600;font-size:14px}
+.level-btn small{display:block;color:var(--muted);font-weight:400;margin-top:2px}
+.level-btn.done{border-color:var(--good)}
+.level-btn.current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.level-btn .tick{color:var(--good)}
+.progress{height:12px;background:#0d1322;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.progress>div{height:100%;background:linear-gradient(90deg,var(--accent),var(--good));width:0;transition:width .4s}
+.belt{font-weight:800;color:var(--accent2)}
+.lines{list-style:none;padding:0;margin:8px 0}
+.lines li{font-family:var(--mono);padding:7px 12px;border:1px solid var(--line);
+  border-radius:8px;margin:6px 0;background:#0d1322;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.lines li .tag{font-family:inherit;font-size:12.5px;font-weight:700}
+.tag.must{color:var(--accent)} .tag.mustnot{color:var(--bad)}
+.tag.pass{color:var(--good)} .tag.fail{color:var(--bad)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px}
+.card h3{margin:0 0 8px}
+.card .pat{font-family:var(--mono);background:#0d1322;border:1px solid var(--line);
+  border-radius:8px;padding:9px 11px;word-break:break-all;color:var(--mark);font-size:14px}
+.card p{color:var(--muted);font-size:14.5px;margin:10px 0}
+.card .limits{color:#ffd9a0;font-size:13.5px}
+.quiz-q{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+.quiz-q p{margin:0 0 10px;font-weight:600}
+.choice{display:block;width:100%;text-align:left;background:#0d1322;color:var(--text);
+  border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:7px 0;font-weight:500}
+.choice code{font-family:var(--mono);color:var(--accent2)}
+.choice.right{border-color:var(--good);background:#0f2a1e}
+.choice.wrong{border-color:var(--bad);background:#2a1218}
+.why{color:var(--muted);font-size:14.5px;margin-top:8px;display:none}
+.why.show{display:block}
+footer{text-align:center;color:var(--muted);padding:26px 0 8px;font-size:14px}
+footer a{color:var(--accent)}
+@media (max-width:560px){section{padding:16px} .explain td:first-child{white-space:normal}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">A D I N</div>
+  <h1>Regex Dojo</h1>
+  <p class="sub">Regex looks like magic symbols, so people copy patterns they do not understand —
+  and then break them. Here you learn it level by level, with live highlighting and real tasks.
+  Simple words. No magic.</p>
+  <nav>
+    <a href="#playground">Playground</a><a href="#explain">Explain</a><a href="#levels">Levels</a>
+    <a href="#cookbook">Cookbook</a><a href="#replace">Replace</a><a href="#cheat">Cheat sheet</a>
+    <a href="#quiz">Quiz</a>
+  </nav>
+</header>
+
+<section id="playground">
+  <h2>1. Playground</h2>
+  <p class="lead">Type a pattern and some text. Matches light up as you type.</p>
+  <label for="pg-pattern">Pattern</label>
+  <input class="mono" id="pg-pattern" type="text" value="\b\w+@\w+\.\w+\b" spellcheck="false" autocomplete="off">
+  <div class="flags" id="pg-flags">
+    <label><input type="checkbox" value="g" checked> <code>g</code> find all</label>
+    <label><input type="checkbox" value="i"> <code>i</code> ignore big/small letters</label>
+    <label><input type="checkbox" value="m"> <code>m</code> ^ and $ work per line</label>
+    <label><input type="checkbox" value="s"> <code>s</code> dot also matches new lines</label>
+  </div>
+  <label for="pg-text">Test text</label>
+  <textarea class="mono" id="pg-text" rows="4" spellcheck="false">Write to zain@example.com or support@adin-company.netlify.app.
+Not an email: hello@, @nowhere, plain text.</textarea>
+  <div class="msg warn" id="pg-danger"></div>
+  <div class="msg err" id="pg-error"></div>
+  <label>Highlighted</label>
+  <div class="preview" id="pg-preview"></div>
+  <p><span class="count" id="pg-count"></span></p>
+  <div id="pg-matches"></div>
+</section>
+
+<section id="explain">
+  <h2>2. Explain my pattern</h2>
+  <p class="lead">Paste any pattern. The dojo reads it piece by piece and tells you, in simple
+  words, what each piece does. This is how you stop copying magic.</p>
+  <label for="ex-pattern">Pattern to explain</label>
+  <div class="row">
+    <input class="mono" id="ex-pattern" type="text" value="^(\d{4})-(\d{2})-(\d{2})$" spellcheck="false" autocomplete="off">
+    <button id="ex-btn" style="flex:0 0 auto">Explain</button>
+  </div>
+  <div class="msg err" id="ex-error"></div>
+  <div id="ex-out"></div>
+</section>
+
+<section id="levels">
+  <h2>3. Levels</h2>
+  <p class="lead">Fourteen levels, one idea at a time. Write a pattern that matches every
+  <b>must match</b> line and none of the <b>must NOT match</b> lines. Your progress is saved
+  on this device.</p>
+  <p>Progress: <b id="lv-progress-text">0 / 14</b> &nbsp;·&nbsp; Belt: <span class="belt" id="lv-belt">White belt</span></p>
+  <div class="progress"><div id="lv-bar"></div></div>
+  <div class="levels" id="lv-list"></div>
+  <div id="lv-panel"></div>
+</section>
+
+<section id="cookbook">
+  <h2>4. Real-task cookbook</h2>
+  <p class="lead">Patterns for real work — each with why it works, and honest limits.
+  A pattern checks the <i>shape</i> of text. Shape is not truth: <code class="inline">2026-02-31</code>
+  has a perfect date shape, but February has no 31st day.</p>
+  <div class="cards" id="cook-cards"></div>
+</section>
+
+<section id="replace">
+  <h2>5. Replace tool</h2>
+  <p class="lead">Find with a pattern, replace with new text. <code class="inline">$1</code> means
+  “the first saved group”, <code class="inline">$&amp;</code> means “the whole match”.</p>
+  <div class="row">
+    <div><label for="rp-pattern">Pattern</label>
+      <input class="mono" id="rp-pattern" type="text" value="(\d{4})-(\d{2})-(\d{2})" spellcheck="false"></div>
+    <div><label for="rp-replacement">Replacement</label>
+      <input class="mono" id="rp-replacement" type="text" value="$3/$2/$1" spellcheck="false"></div>
+  </div>
+  <label for="rp-text">Text</label>
+  <textarea class="mono" id="rp-text" rows="3" spellcheck="false">Meeting on 2026-12-20, deadline 2027-01-05.</textarea>
+  <div class="msg err" id="rp-error"></div>
+  <label>Result</label>
+  <div class="preview" id="rp-out"></div>
+  <p><span class="count" id="rp-count"></span></p>
+</section>
+
+<section id="cheat">
+  <h2>6. Cheat sheet</h2>
+  <p class="lead">The whole language on one screen. Keep it open while you practice.</p>
+  <div id="cheat-out"></div>
+</section>
+
+<section id="quiz">
+  <h2>7. Quiz</h2>
+  <p class="lead">Eight questions. Tap an answer — the dojo tells you the truth at once.</p>
+  <p>Score: <span class="count" id="quiz-score">0 / 8</span></p>
+  <div id="quiz-out"></div>
+</section>
+
+<footer>
+  Built by ADIN — <a href="https://adin-company.netlify.app">adin-company.netlify.app</a><br>
+  Free and offline. Everything runs in your browser; nothing you type leaves this page.
+</footer>
+</div>
+<script>
+"use strict";
+// CORE-START
+// Pure logic core: no DOM. Extracted and tested by tests/run-tests.js.
+var MAX_PATTERN = 500;
+var MAX_TEXT = 20000;
+var MAX_MATCHES = 1000;
+
+function friendlyError(message) {
+  var m = String(message || "");
+  if (/nothing to repeat/i.test(m)) return "A repeat sign (*, +, ? or { }) has nothing before it to repeat. Put something before it first.";
+  if (/unterminated character class/i.test(m)) return "A [ box is opened but never closed. Add the closing ].";
+  if (/unterminated group|unmatched|invalid group/i.test(m)) return "A ( group is opened but never closed, or a ) has no (. Check the round brackets.";
+  if (/range out of order/i.test(m)) return "A range like z-a goes backwards. Ranges go from small to big, like a-z.";
+  if (/invalid escape|trailing/i.test(m)) return "A backslash \\ is missing what comes after it.";
+  if (/quantifier|numbers out of order/i.test(m)) return "A { } repeat is written wrong. Use {3}, {2,} or {2,4} — small number first.";
+  if (/invalid group name|duplicate capture/i.test(m)) return "A group name is written wrong or used twice. Names look like (?<year>...) and each name can be used once.";
+  if (/invalid flags|duplicate flag/i.test(m)) return "A flag letter is wrong or used twice. Flags here are g, i, m, s.";
+  return "This pattern is not valid regex. Check brackets, backslashes and repeat signs.";
+}
+
+function compilePattern(pattern, flags) {
+  pattern = String(pattern == null ? "" : pattern);
+  flags = String(flags == null ? "" : flags);
+  if (pattern.length > MAX_PATTERN) return { ok: false, error: "Pattern is too long (max " + MAX_PATTERN + " characters)." };
+  if (!/^[gims]*$/.test(flags) || /(.).*\1/.test(flags)) return { ok: false, error: friendlyError("invalid flags") };
+  try { return { ok: true, regex: new RegExp(pattern, flags) }; }
+  catch (e) { return { ok: false, error: friendlyError(e.message), rawError: String(e.message) }; }
+}
+
+function findMatches(pattern, flags, text) {
+  text = String(text == null ? "" : text);
+  if (text.length > MAX_TEXT) return { ok: false, error: "Text is too long (max " + MAX_TEXT.toLocaleString("en-US") + " characters). Shorten it and try again." };
+  var c = compilePattern(pattern, flags);
+  if (!c.ok) return c;
+  var re = c.regex, matches = [], truncated = false, m;
+  if (re.global) {
+    var guard = 0;
+    while ((m = re.exec(text)) !== null) {
+      matches.push(matchInfo(m));
+      if (matches.length >= MAX_MATCHES) { truncated = true; break; }
+      if (m[0] === "") re.lastIndex++; // never loop forever on empty matches
+      if (++guard > MAX_TEXT + MAX_MATCHES + 5) { truncated = true; break; }
+    }
+  } else {
+    m = re.exec(text);
+    if (m) matches.push(matchInfo(m));
+  }
+  return { ok: true, matches: matches, count: matches.length, truncated: truncated };
+}
+function matchInfo(m) {
+  var groups = [];
+  for (var i = 1; i < m.length; i++) groups.push(m[i] === undefined ? null : m[i]);
+  var named = {};
+  if (m.groups) for (var k in m.groups) named[k] = m.groups[k] === undefined ? null : m.groups[k];
+  return { match: m[0], index: m.index, groups: groups, named: named };
+}
+
+function highlightSegments(text, matches) {
+  text = String(text == null ? "" : text);
+  var segs = [], pos = 0;
+  (matches || []).forEach(function (mm) {
+    if (!mm.match) return; // empty matches are listed, not highlighted
+    if (mm.index < pos) return;
+    if (mm.index > pos) segs.push({ text: text.slice(pos, mm.index), matched: false });
+    segs.push({ text: mm.match, matched: true });
+    pos = mm.index + mm.match.length;
+  });
+  if (pos < text.length) segs.push({ text: text.slice(pos), matched: false });
+  if (!segs.length && text) segs.push({ text: text, matched: false });
+  return segs;
+}
+
+// ---- the explainer: a real small parser, token by token ----
+var ESCAPE_MEANINGS = {
+  d: "any digit, 0 to 9", D: "any character that is NOT a digit",
+  w: "any word character: a letter, a digit, or _",
+  W: "any character that is NOT a word character (not a letter, digit or _)",
+  s: "any space character: space, tab, or new line",
+  S: "any character that is NOT a space",
+  b: "a word edge: the place where a word starts or ends (matches a position, not a character)",
+  B: "NOT a word edge: a position inside a word, or between two spaces",
+  n: "a new line", t: "a tab", r: "a carriage return (old-style new line)",
+  f: "a form feed", v: "a vertical tab", "0": "the null character"
+};
+function isQuantifierStart(p, i) {
+  var ch = p[i];
+  if (ch === "*" || ch === "+" || ch === "?") return true;
+  if (ch === "{") return /^\{\d+(,\d*)?\}/.test(p.slice(i));
+  return false;
+}
+function explainPattern(pattern) {
+  pattern = String(pattern == null ? "" : pattern);
+  if (pattern.length > MAX_PATTERN) return { ok: false, error: "Pattern is too long (max " + MAX_PATTERN + " characters)." };
+  if (pattern === "") return { ok: true, tokens: [{ raw: "(empty)", kind: "empty", meaning: "An empty pattern matches an empty place in the text." }] };
+  // Let the real engine judge validity first; the parser then explains.
+  var c = compilePattern(pattern, "");
+  if (!c.ok) return { ok: false, error: c.error };
+  var tokens = [], i = 0, groupCount = 0, depth = 0;
+  function push(raw, kind, meaning) { tokens.push({ raw: raw, kind: kind, meaning: meaning }); }
+  function prevRaw() { return tokens.length ? tokens[tokens.length - 1].raw : ""; }
+  while (i < pattern.length) {
+    var ch = pattern[i];
+    if (ch === "(") {
+      var rest = pattern.slice(i), mm;
+      if ((mm = rest.match(/^\(\?<([A-Za-z_$][\w$]*)>/))) {
+        groupCount++; depth++;
+        push(mm[0], "group-open", "Start of named group “" + mm[1] + "” (group " + groupCount + "). What it matches is saved under the name " + mm[1] + ".");
+        i += mm[0].length;
+      } else if (rest.indexOf("(?:") === 0) {
+        depth++; push("(?:", "group-open", "Start of a group that only groups — it saves nothing. Useful with | or a repeat sign.");
+        i += 3;
+      } else if (rest.indexOf("(?=") === 0) {
+        depth++; push("(?=", "lookahead", "Lookahead: what follows must come next, but it is not eaten. Like checking the next word without taking it.");
+        i += 3;
+      } else if (rest.indexOf("(?!") === 0) {
+        depth++; push("(?!", "lookahead", "Negative lookahead: what follows must NOT come next. It checks, but eats nothing.");
+        i += 3;
+      } else if (rest.indexOf("(?<=") === 0) {
+        depth++; push("(?<=", "lookbehind", "Lookbehind: what is inside must be right before this place. It checks backwards and eats nothing.");
+        i += 4;
+      } else if (rest.indexOf("(?<!") === 0) {
+        depth++; push("(?<!", "lookbehind", "Negative lookbehind: what is inside must NOT be right before this place.");
+        i += 4;
+      } else {
+        groupCount++; depth++;
+        push("(", "group-open", "Start of group " + groupCount + ". What it matches is saved, so you can use it later as $" + groupCount + ".");
+        i += 1;
+      }
+    } else if (ch === ")") {
+      depth--; push(")", "group-close", "End of the group."); i += 1;
+    } else if (ch === "[") {
+      var j = i + 1, negated = false;
+      if (pattern[j] === "^") { negated = true; j++; }
+      var parts = [], first = true;
+      while (j < pattern.length && (pattern[j] !== "]" || first)) {
+        first = false;
+        if (pattern[j] === "\\" && j + 1 < pattern.length) {
+          var e = pattern[j + 1];
+          parts.push(ESCAPE_MEANINGS[e] ? ESCAPE_MEANINGS[e] : "the character “" + e + "” itself");
+          j += 2;
+        } else if (pattern[j + 1] === "-" && pattern[j + 2] && pattern[j + 2] !== "]") {
+          parts.push("any character from “" + pattern[j] + "” to “" + pattern[j + 2] + "”");
+          j += 3;
+        } else { parts.push("“" + pattern[j] + "”"); j += 1; }
+      }
+      var raw = pattern.slice(i, j + 1);
+      push(raw, "class", "One character" + (negated ? " that is NOT" : "") + " from this set: " + parts.join(", ") + ".");
+      i = j + 1;
+    } else if (ch === ".") {
+      push(".", "dot", "Any single character (except a new line, unless the s flag is on)."); i += 1;
+    } else if (ch === "^") {
+      push("^", "anchor", "Start of the text (or start of a line, with the m flag). Matches a position, not a character."); i += 1;
+    } else if (ch === "$") {
+      push("$", "anchor", "End of the text (or end of a line, with the m flag). Matches a position, not a character."); i += 1;
+    } else if (ch === "|") {
+      push("|", "alternation", "OR — match what is on the left, or what is on the right."); i += 1;
+    } else if (ch === "\\") {
+      var n = pattern[i + 1];
+      if (ESCAPE_MEANINGS[n]) {
+        push("\\" + n, (n === "b" || n === "B") ? "boundary" : "escape-class", "Matches " + ESCAPE_MEANINGS[n] + ".");
+      } else if (/[1-9]/.test(n)) {
+        push("\\" + n, "backreference", "The same text that group " + n + " matched before. The pattern remembers it.");
+      } else if (n === "k" && pattern[i + 2] === "<") {
+        var end = pattern.indexOf(">", i + 3);
+        var name = pattern.slice(i + 3, end);
+        push(pattern.slice(i, end + 1), "backreference", "The same text that the named group “" + name + "” matched before.");
+        i = end + 1; continue;
+      } else {
+        push("\\" + n, "escape-literal", "The character “" + n + "” itself. The backslash takes away its special meaning.");
+      }
+      i += 2;
+    } else if (ch === "*" || ch === "+" || ch === "?" || (ch === "{" && isQuantifierStart(pattern, i))) {
+      var qraw, qmeaning, target = prevRaw();
+      if (ch === "*") { qraw = "*"; qmeaning = "zero or more times — it may be there many times, or not at all"; i += 1; }
+      else if (ch === "+") { qraw = "+"; qmeaning = "one or more times — it must be there at least once"; i += 1; }
+      else if (ch === "?") { qraw = "?"; qmeaning = "zero or one time — it is optional"; i += 1; }
+      else {
+        var qm = pattern.slice(i).match(/^\{(\d+)(,(\d*))?\}/);
+        qraw = qm[0];
+        if (qm[2] === undefined) qmeaning = "exactly " + qm[1] + " times";
+        else if (qm[3] === "") qmeaning = qm[1] + " or more times";
+        else qmeaning = "between " + qm[1] + " and " + qm[3] + " times";
+        i += qraw.length;
+      }
+      var lazy = false;
+      if (pattern[i] === "?") { lazy = true; qraw += "?"; i += 1; }
+      push(qraw, "quantifier", "The thing before it (" + target + "), " + qmeaning + "." +
+        (lazy ? " The extra ? makes it lazy: it takes as FEW as possible, instead of as many as possible." :
+                " It is greedy: it takes as many as it can, then gives back if it must."));
+    } else {
+      // A run of plain literal characters. Stop before a character that a
+      // repeat sign applies to, so "abc+" explains c and + together.
+      var start = i;
+      while (i < pattern.length) {
+        var c2 = pattern[i];
+        if ("()[] .^$|\\*+?".indexOf(c2) !== -1 && c2 !== " ") break;
+        if (c2 === "{" && isQuantifierStart(pattern, i)) break;
+        if (i > start && isQuantifierStart(pattern, i + 1)) break;
+        if (i === start && isQuantifierStart(pattern, i + 1)) { i += 1; break; }
+        i += 1;
+      }
+      var lit = pattern.slice(start, i);
+      push(lit, "literal", lit.length === 1 ? "The exact character “" + lit + "”."
+                                             : "The exact text “" + lit + "”, letter by letter.");
+    }
+  }
+  return { ok: true, tokens: tokens, groups: groupCount };
+}
+
+// ---- danger detector: patterns that can freeze a page ----
+function dangerCheck(pattern) {
+  var ex = explainPattern(pattern);
+  if (!ex.ok) return { level: "ok", reasons: [] };
+  var reasons = [], stack = [{ unbounded: false, alternation: false, look: false }], prev = null, dotStars = 0;
+  ex.tokens.forEach(function (t) {
+    if (t.kind === "group-open" || t.kind === "lookahead" || t.kind === "lookbehind") {
+      stack.push({ unbounded: false, alternation: false, look: t.kind !== "group-open" });
+    } else if (t.kind === "group-close") {
+      var frame = stack.pop() || { unbounded: false, alternation: false, look: false };
+      t._frame = frame;
+    } else if (t.kind === "alternation") {
+      stack[stack.length - 1].alternation = true;
+    } else if (t.kind === "quantifier") {
+      // Only unbounded repeats (*, +, {n,}) inside a repeated group can explode;
+      // a bounded {3} inside cannot.
+      if (t.raw[0] === "*" || t.raw[0] === "+" || /^\{\d+,\}/.test(t.raw)) stack[stack.length - 1].unbounded = true;
+      var outerUnbounded = t.raw[0] === "*" || t.raw[0] === "+" || /^\{\d+,\}/.test(t.raw);
+      if (outerUnbounded && prev && prev.kind === "group-close" && prev._frame) {
+        if (prev._frame.unbounded) reasons.push("A repeated group contains a repeat inside it, like (a+)+. On text that almost matches, the engine tries a huge number of ways and the page can freeze. Rewrite it so each character can be matched in only one way.");
+        else if (prev._frame.alternation) reasons.push("A repeated group contains OR choices, like (a|aa)+. If the choices can match the same text, the engine may try a huge number of ways on text that almost matches.");
+      }
+      if (prev && prev.kind === "dot" && (t.raw[0] === "*" || t.raw[0] === "+") &&
+          !stack.some(function (f) { return f.look; })) dotStars++;
+    }
+    if (t.kind !== "quantifier") prev = t; else prev = t;
+  });
+  if (dotStars >= 2) reasons.push("Two or more .* or .+ in one pattern can be very slow on long text, because each one can eat almost everything. Use a tighter set like [^@]* when you can.");
+  var level = reasons.some(function (r) { return /freeze/.test(r); }) ? "danger" : (reasons.length ? "warn" : "ok");
+  return { level: level, reasons: reasons };
+}
+
+// ---- levels ----
+var LEVELS = [
+  { id: "literal", title: "Exact text", teach: "Plain letters match themselves. The pattern cat finds “cat” anywhere inside a line — even inside a bigger word.",
+    task: "Match lines that contain the word-part cat.", match: ["the cat sat", "cats are cute"], reject: ["the dog sat", "c a t"],
+    hint: "Just type the three letters.", solution: "cat" },
+  { id: "dot", title: "The dot", teach: "A dot . means “any single character”. So c.t matches cat, cut, c9t — any one character in the middle.",
+    task: "Match three-character words that start with c and end with t.", match: ["cat", "cut", "c9t"], reject: ["ct", "dog", "cart"],
+    hint: "c, then a dot, then t. Note: cart contains “car” and “art”, not c?t.", solution: "c.t" },
+  { id: "digit", title: "Digits \\d", teach: "\\d means any digit, 0 to 9. The backslash gives the letter d a special job.",
+    task: "Match lines that contain at least one digit.", match: ["room 5", "a1b"], reject: ["room five", "abc"],
+    hint: "Two characters: backslash, then d.", solution: "\\d" },
+  { id: "word-space", title: "Word and space", teach: "\\w is a word character (letter, digit, _). \\s is a space character. Together they describe shapes like “word, space, word”.",
+    task: "Match lines where a word character, a space, and a word character stand together.", match: ["hi there", "a b"], reject: ["hello", "a  ", "  "],
+    hint: "\\w then \\s then \\w.", solution: "\\w\\s\\w" },
+  { id: "class", title: "Character sets [ ]", teach: "Square brackets mean “one character from this set”. [aeiou] is one vowel. Inside the set you can also write ranges like a-z or 0-9.",
+    task: "Match b, then a vowel, then g.", match: ["bag", "big", "bug"], reject: ["bg", "bzg", "dog"],
+    hint: "b[aeiou]g — try it.", solution: "b[aeiou]g" },
+  { id: "negation", title: "NOT in the set [^ ]", teach: "A ^ right after [ flips the set: [^aeiou] means one character that is NOT a vowel.",
+    task: "Match b, then a non-vowel, then g.", match: ["bzg", "b9g"], reject: ["bag", "big", "bg"],
+    hint: "Put ^ as the first thing inside the brackets.", solution: "b[^aeiou]g" },
+  { id: "plus", title: "One or more +", teach: "+ repeats the thing before it: one or more times. go+l means g, then one or more o's, then l.",
+    task: "Match g, one or more o's, then l.", match: ["gol", "goool"], reject: ["gl", "gal"],
+    hint: "The + goes right after the letter it repeats.", solution: "go+l" },
+  { id: "optional", title: "Optional ?", teach: "? makes the thing before it optional: zero or one time. That is how one pattern can accept both spellings of a word. Its cousin * means zero or more.",
+    task: "Match both color and colour — and nothing else here.", match: ["color", "colour"], reject: ["colouur", "colr"],
+    hint: "Make the u optional: colou?r.", solution: "colou?r" },
+  { id: "counted", title: "Counted repeats { }", teach: "{2,4} means between 2 and 4 times. {3} is exactly 3, {2,} is 2 or more. The repeat applies to the thing right before it.",
+    task: "Match lines that contain a run of 2 to 4 digits together.", match: ["12", "year 2026", "a123b"], reject: ["7", "no digits"],
+    hint: "\\d{2,4}. Careful: a longer run of digits also contains 2–4 digits inside it.", solution: "\\d{2,4}" },
+  { id: "anchors", title: "Start ^ and end $", teach: "^ is the start of the text, $ is the end. They match positions, not characters. With both, the pattern must cover the WHOLE line — this is how you check a full value, not just find a piece.",
+    task: "Match lines that are exactly 4 digits and nothing else.", match: ["2026", "1234"], reject: ["202", "20261", "a2026"],
+    hint: "^\\d{4}$ — start, four digits, end.", solution: "^\\d{4}$" },
+  { id: "groups-or", title: "Groups and OR", teach: "Round brackets group things. | means OR. (cat|dog) is “cat or dog”. A ? after the group makes the whole group optional.",
+    task: "Match exactly: cat, cats, dog, or dogs.", match: ["cat", "cats", "dog", "dogs"], reject: ["catsup", "bird", "catdog"],
+    hint: "^(cat|dog)s?$ — anchors keep the whole line honest.", solution: "^(cat|dog)s?$" },
+  { id: "boundary", title: "Word edges \\b", teach: "\\b is a word edge — where a word starts or ends. \\bcat\\b finds the word cat, but not the cat hiding inside cats or concatenate.",
+    task: "Match lines containing the whole word cat.", match: ["the cat sat", "cat!"], reject: ["cats are cute", "concatenate"],
+    hint: "\\b on both sides of cat.", solution: "\\bcat\\b" },
+  { id: "capture", title: "Saving groups", teach: "A group saves what it matched. In ^(\\d{4})-(\\d{2})-(\\d{2})$ the three groups save year, month and day separately — that is how programs pull dates apart.",
+    task: "Match a full date shape YYYY-MM-DD.", match: ["2026-12-20", "1999-01-31"], reject: ["2026/12/20", "26-12-20", "2026-12-2"],
+    hint: "Three digit groups joined by dashes, anchored.", solution: "^(\\d{4})-(\\d{2})-(\\d{2})$" },
+  { id: "lookahead", title: "Lookahead (?= )", teach: "(?=...) checks what comes next without eating it. A password rule can stack checks: (?=.*\\d) means “somewhere ahead there is a digit”. Each check looks from the same start.",
+    task: "Match passwords of 6+ characters that contain at least one digit.", match: ["abc123", "passw0rd"], reject: ["abcdef", "ab1", "12345"],
+    hint: "^(?=.*\\d).{6,}$ — first the check, then the length.", solution: "^(?=.*\\d).{6,}$" },
+  { id: "real-email", title: "Real task: email shape", teach: "Now combine everything. An email shape is: some non-space, non-@ characters, an @, more of them, a dot, more of them. [^@\\s]+ means one or more characters that are not @ and not space.",
+    task: "Match lines that are exactly an email shape.", match: ["a@b.co", "zain@example.com"], reject: ["a@b", "a b@c.d", "@b.co", "a@.co"],
+    hint: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$ — remember to escape the dot.", solution: "^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$" }
+];
+function checkLevel(level, pattern) {
+  pattern = String(pattern == null ? "" : pattern);
+  if (pattern.trim() === "") return { ok: false, pass: false, error: "Write a pattern first.", lines: [] };
+  var c = compilePattern(pattern, "");
+  if (!c.ok) return { ok: false, pass: false, error: c.error, lines: [] };
+  var lines = [];
+  level.match.forEach(function (s) { var hit = c.regex.test(s); lines.push({ text: s, must: true, hit: hit, pass: hit }); });
+  level.reject.forEach(function (s) { var hit = c.regex.test(s); lines.push({ text: s, must: false, hit: hit, pass: !hit }); });
+  return { ok: true, pass: lines.every(function (l) { return l.pass; }), lines: lines };
+}
+function beltFor(done, total) {
+  if (total <= 0) return "White belt";
+  var r = done / total;
+  if (done >= total) return "Black belt";
+  if (r >= 0.8) return "Brown belt";
+  if (r >= 0.6) return "Blue belt";
+  if (r >= 0.4) return "Green belt";
+  if (r >= 0.2) return "Yellow belt";
+  return "White belt";
+}
+
+// ---- cookbook ----
+var RECIPES = [
+  { name: "Email (simple shape)", pattern: "^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$",
+    why: "Something, an @, something, a dot, at least two characters. [^\\s@]+ means one or more characters that are not space and not @, so a second @ or a space breaks it.",
+    limits: "Checks shape, not truth. a@b.zz passes but may not exist. The only real test of an email is sending a message to it.",
+    tryText: "zain@example.com\nnot-an-email\na@b\ntwo@@x.com",
+    match: ["zain@example.com", "a@b.co"], reject: ["not-an-email", "a@b", "two@@x.com", "a b@c.d"] },
+  { name: "Date YYYY-MM-DD", pattern: "^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])$",
+    why: "Four digits for the year, month 01–12, day 01–31. The OR groups keep month and day inside real ranges.",
+    limits: "Checks shape, not truth: 2026-02-31 passes, but February never has 31 days. Let a date library judge the calendar.",
+    tryText: "2026-12-20\n2026-13-01\n20-12-2026",
+    match: ["2026-12-20", "1999-01-31"], reject: ["2026-13-01", "2026-00-10", "20-12-2026", "2026-12-32"] },
+  { name: "Time HH:MM (24-hour)", pattern: "^([01]\\d|2[0-3]):[0-5]\\d$",
+    why: "Hour is 00–19 or 20–23, then a colon, then minutes 00–59.",
+    limits: "24-hour clock only. 9:30 fails because the hour needs two digits — decide if that is what you want.",
+    tryText: "23:11\n24:00\n9:30",
+    match: ["23:11", "00:00", "09:30"], reject: ["24:00", "9:30", "12:60"] },
+  { name: "Phone (loose)", pattern: "^\\+?[\\d\\s-]{7,15}$",
+    why: "An optional +, then 7 to 15 digits, spaces or dashes. Loose on purpose: countries write numbers many ways.",
+    limits: "Very loose — it even accepts dashes and spaces with few digits. For real sign-up forms, use a phone library for the country.",
+    tryText: "+93 700 123 456\n0700-123-456\ncall me",
+    match: ["+93 700 123 456", "0700-123-456"], reject: ["call me", "123", "+"] },
+  { name: "Hex color", pattern: "^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+    why: "A #, then exactly 3 or exactly 6 hex characters (0–9, a–f). (?:...) groups without saving.",
+    limits: "Does not accept 4- or 8-digit colors with transparency (#RGBA, #RRGGBBAA). Add those choices if your app needs them.",
+    tryText: "#4da3ff\n#fff\n#12345\nblue",
+    match: ["#4da3ff", "#FFF", "#0b0f17"], reject: ["#12345", "blue", "#ggg"] },
+  { name: "URL (simple shape)", pattern: "^https?://[^\\s]+\\.[^\\s]+$",
+    why: "http or https (the s is optional), ://, then non-space characters with at least one dot. \\S-style sets keep spaces out.",
+    limits: "Shape only. https://a.b passes. Real URL parsing belongs to the URL tool in your language, not regex.",
+    tryText: "https://adin-company.netlify.app\nhttp://example.com/page\nwww.example.com",
+    match: ["https://adin-company.netlify.app", "http://example.com/page"], reject: ["www.example.com", "https://nodot", "ftp://x.com"] },
+  { name: "Password strength (basic)", pattern: "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}$",
+    why: "Three lookahead checks from the start: a small letter somewhere, a big letter somewhere, a digit somewhere — then at least 8 characters in total.",
+    limits: "Shape only. Password1 passes and is still a bad password. Length and uniqueness matter more than symbol rules.",
+    tryText: "Str0ngpass\npassword\nALLCAPS1",
+    match: ["Str0ngpass", "Abcdefg1"], reject: ["password", "ALLCAPS1", "Ab1"] },
+  { name: "Number with commas", pattern: "^-?\\d+(,\\d{3})*(\\.\\d+)?$",
+    why: "Digits, then any number of comma groups of exactly three digits (1,234,567), with an optional decimal part.",
+    limits: "Loose grouping: 1234,567 also passes. Uses comma grouping and dot decimals (US style); many countries write 1.234,56 instead — know your users.",
+    tryText: "1,234,567.89\n42\n12,34",
+    match: ["1,234,567.89", "42", "-3.5", "1,000"], reject: ["12,34", "1,23,456", "1.2.3"] },
+  { name: "Hashtag", pattern: "#[A-Za-z][A-Za-z0-9_]*",
+    why: "A #, then a letter, then letters, digits or _. No anchors: this one FINDS hashtags inside text, it does not check a whole line.",
+    limits: "English letters only. Hashtags in Dari, Pashto or other scripts need Unicode letter classes (the u flag).",
+    tryText: "Learning #regex today with #ADIN and #100days",
+    match: ["#regex", "#ADIN"], reject: ["#100", "#", "no tag"] },
+  { name: "IPv4 address (shape)", pattern: "^(?:(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)\\.){3}(?:25[0-5]|2[0-4]\\d|1?\\d?\\d)$",
+    why: "Four numbers 0–255 joined by dots. Each number is 250–255, or 200–249, or 0–199. {3} repeats “number + dot” three times.",
+    limits: "Shape only, and it accepts leading zeros like 010.0.0.1, which some systems read differently. Prefer a real IP parser.",
+    tryText: "192.168.1.1\n999.1.1.1\n10.0.0",
+    match: ["192.168.1.1", "255.255.255.0", "8.8.8.8"], reject: ["999.1.1.1", "10.0.0", "256.0.0.1"] }
+];
+
+// ---- replace ----
+function replaceText(pattern, flags, text, replacement) {
+  text = String(text == null ? "" : text);
+  replacement = String(replacement == null ? "" : replacement);
+  if (text.length > MAX_TEXT) return { ok: false, error: "Text is too long (max " + MAX_TEXT.toLocaleString("en-US") + " characters)." };
+  var c = compilePattern(pattern, flags);
+  if (!c.ok) return c;
+  var count = findMatches(pattern, flags.indexOf("g") === -1 ? flags + "g" : flags, text);
+  return { ok: true, result: text.replace(c.regex, replacement), count: count.ok ? count.count : 0 };
+}
+
+// ---- cheat sheet ----
+var CHEAT = [
+  [".", "any single character (except new line)"], ["\\d  \\D", "digit / not a digit"],
+  ["\\w  \\W", "word character (letter, digit, _) / not"], ["\\s  \\S", "space character / not"],
+  ["[abc]", "one character from the set"], ["[^abc]", "one character NOT in the set"],
+  ["[a-z]", "one character in the range a to z"], ["^  $", "start / end of text (or line with m)"],
+  ["\\b  \\B", "word edge / not a word edge"], ["*", "zero or more of the thing before"],
+  ["+", "one or more of the thing before"], ["?", "zero or one — optional"],
+  ["{3}  {2,}  {2,4}", "exactly 3 / 2 or more / between 2 and 4"],
+  ["*?  +?", "lazy: as few as possible (default is greedy: as many as possible)"],
+  ["(abc)", "group — saves what it matches"], ["(?:abc)", "group — saves nothing"],
+  ["(?<name>abc)", "named group — saves under a name"], ["a|b", "a OR b"],
+  ["(?=abc)  (?!abc)", "lookahead: next must / must not be abc (eats nothing)"],
+  ["(?<=abc)  (?<!abc)", "lookbehind: before must / must not be abc"],
+  ["\\1", "the same text group 1 matched"], ["\\.", "a real dot (backslash removes the magic)"],
+  ["g i m s", "flags: find all · ignore case · ^$ per line · dot matches new lines"]
+];
+
+// ---- quiz (pattern answers are verified by running them in tests) ----
+var QUIZ = [
+  { q: "Which pattern matches 2026 but NOT 26?",
+    choices: ["\\d+", "\\d{4}", "[0-9]", "\\d?"], answer: 1,
+    why: "\\d{4} needs exactly four digits in a row. \\d+ and \\d? also match inside 26, and [0-9] matches a single digit inside both.",
+    verify: { match: ["2026"], reject: [] } },
+  { q: "What does the ? in colou?r do?",
+    choices: ["Asks a question", "Makes the u optional", "Repeats the u forever", "Matches any character"],
+    answer: 1, why: "? means zero or one of the thing before it — so color and colour both match." },
+  { q: "Which pattern finds the whole word cat, but not cats?",
+    choices: ["cat", "^cat", "\\bcat\\b", "[cat]"], answer: 2,
+    why: "\\b is a word edge. In cats there is no edge after the t, so \\bcat\\b refuses it.",
+    verify: { match: ["the cat sat"], reject: ["cats"] } },
+  { q: "In ^\\d{4}$ , what do ^ and $ do?",
+    choices: ["Match a caret and a dollar sign", "Force the pattern to cover the whole line", "Make it case-insensitive", "Repeat the digits"],
+    answer: 1, why: "^ is the start position, $ is the end position. Together: the whole line must be exactly four digits." },
+  { q: "Which pattern matches bag and big, but not bzg?",
+    choices: ["b.g", "b[aeiou]g", "b[^aeiou]g", "bag|big|bzg"], answer: 1,
+    why: "[aeiou] is one vowel. The dot in b.g accepts z too, and [^aeiou] is the opposite set.",
+    verify: { match: ["bag", "big"], reject: ["bzg"] } },
+  { q: "What is the difference between .* and .*? ?",
+    choices: ["No difference", ".*? is invalid", ".* is greedy (as much as possible), .*? is lazy (as little as possible)", ".*? matches only question marks"],
+    answer: 2, why: "Greedy takes everything then gives back if needed. Lazy takes the smallest amount that still lets the rest match." },
+  { q: "A pattern checks an email shape and it passes. What do you know?",
+    choices: ["The email address exists", "The person will reply", "Only that the shape looks like an email", "The domain is real"],
+    answer: 2, why: "Regex checks shape, not truth. Only sending a message proves an address works." },
+  { q: "Which pattern is dangerous on long text that almost matches?",
+    choices: ["\\d{4}", "(a+)+$", "[a-z]+", "^cat$"], answer: 1,
+    why: "(a+)+ repeats a repeat. On aaaa…b the engine tries a huge number of ways to split the a's and can freeze. This is called catastrophic backtracking." }
+];
+// CORE-END
+
+// ---- UI (browser only) ----
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+function showMsg(id, text) { var el = $(id); el.textContent = text || ""; el.className = "msg " + el.className.split(" ")[1] + (text ? " show" : ""); }
+
+// Playground
+function pgFlags() {
+  var f = "";
+  document.querySelectorAll("#pg-flags input:checked").forEach(function (b) { f += b.value; });
+  return f;
+}
+function runPlayground() {
+  var pattern = $("pg-pattern").value, text = $("pg-text").value;
+  var danger = dangerCheck(pattern);
+  showMsg("pg-danger", danger.reasons.length ? "Careful: " + danger.reasons.join(" ") : "");
+  var r = findMatches(pattern, pgFlags(), text);
+  if (!r.ok) {
+    showMsg("pg-error", r.error);
+    $("pg-preview").textContent = text;
+    $("pg-count").textContent = ""; $("pg-matches").innerHTML = "";
+    return;
+  }
+  showMsg("pg-error", "");
+  var segs = highlightSegments(text, r.matches), html = "", alt = false;
+  segs.forEach(function (s) {
+    html += s.matched ? '<mark class="' + (alt ? "alt" : "") + '">' + esc(s.text) + "</mark>" : esc(s.text);
+    if (s.matched) alt = !alt;
+  });
+  $("pg-preview").innerHTML = html || '<span style="color:var(--muted)">(empty text)</span>';
+  $("pg-count").textContent = r.count === 0 ? "No matches." :
+    r.count + (r.count === 1 ? " match" : " matches") + (r.truncated ? " (stopped at " + MAX_MATCHES + ")" : "");
+  if (!r.matches.length) { $("pg-matches").innerHTML = ""; return; }
+  var rows = r.matches.map(function (m, idx) {
+    var groups = m.groups.map(function (g, gi) {
+      return "$" + (gi + 1) + " = " + (g === null ? "(nothing)" : "“" + esc(g) + "”");
+    });
+    Object.keys(m.named).forEach(function (k) {
+      groups.push(k + " = " + (m.named[k] === null ? "(nothing)" : "“" + esc(m.named[k]) + "”"));
+    });
+    return "<tr><td>" + (idx + 1) + "</td><td><code>" + esc(m.match || "(empty)") + "</code></td><td>" +
+      m.index + "</td><td>" + (groups.join("<br>") || "—") + "</td></tr>";
+  }).join("");
+  $("pg-matches").innerHTML = "<table><tr><th>#</th><th>Match</th><th>Starts at</th><th>Saved groups</th></tr>" + rows + "</table>";
+}
+["pg-pattern", "pg-text"].forEach(function (id) { $(id).addEventListener("input", runPlayground); });
+document.querySelectorAll("#pg-flags input").forEach(function (b) { b.addEventListener("change", runPlayground); });
+
+// Explain
+function runExplain() {
+  var r = explainPattern($("ex-pattern").value);
+  if (!r.ok) { showMsg("ex-error", r.error); $("ex-out").innerHTML = ""; return; }
+  showMsg("ex-error", "");
+  $("ex-out").innerHTML = '<table class="explain"><tr><th>Piece</th><th>Simple meaning</th></tr>' +
+    r.tokens.map(function (t) {
+      return "<tr><td><code>" + esc(t.raw) + "</code></td><td>" + esc(t.meaning) + "</td></tr>";
+    }).join("") + "</table>";
+}
+$("ex-btn").addEventListener("click", runExplain);
+$("ex-pattern").addEventListener("input", runExplain);
+$("ex-pattern").addEventListener("keydown", function (e) { if (e.key === "Enter") runExplain(); });
+
+// Levels
+var PROGRESS_KEY = "adin-regex-dojo-progress-v1";
+var doneLevels = {};
+try { doneLevels = JSON.parse(localStorage.getItem(PROGRESS_KEY) || "{}") || {}; } catch (e) { doneLevels = {}; }
+var currentLevel = 0;
+for (var li = 0; li < LEVELS.length; li++) if (!doneLevels[LEVELS[li].id]) { currentLevel = li; break; }
+function saveProgress() { try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(doneLevels)); } catch (e) {} }
+function renderLevels() {
+  var done = LEVELS.filter(function (l) { return doneLevels[l.id]; }).length;
+  $("lv-progress-text").textContent = done + " / " + LEVELS.length;
+  $("lv-belt").textContent = beltFor(done, LEVELS.length);
+  $("lv-bar").style.width = (100 * done / LEVELS.length) + "%";
+  $("lv-list").innerHTML = LEVELS.map(function (l, idx) {
+    return '<button class="level-btn' + (doneLevels[l.id] ? " done" : "") + (idx === currentLevel ? " current" : "") +
+      '" data-level="' + idx + '">' + (doneLevels[l.id] ? '<span class="tick">✓</span> ' : "") +
+      "Level " + (idx + 1) + "<small>" + esc(l.title) + "</small></button>";
+  }).join("");
+  document.querySelectorAll("[data-level]").forEach(function (b) {
+    b.addEventListener("click", function () { currentLevel = Number(b.getAttribute("data-level")); renderLevels(); });
+  });
+  var l = LEVELS[currentLevel];
+  $("lv-panel").innerHTML =
+    "<h3>Level " + (currentLevel + 1) + ": " + esc(l.title) + "</h3>" +
+    "<p>" + esc(l.teach) + "</p><p><b>Your task:</b> " + esc(l.task) + "</p>" +
+    '<ul class="lines">' +
+    l.match.map(function (s) { return '<li><span>' + esc(s) + '</span><span class="tag must">must match</span></li>'; }).join("") +
+    l.reject.map(function (s) { return '<li><span>' + esc(s) + '</span><span class="tag mustnot">must NOT match</span></li>'; }).join("") +
+    "</ul>" +
+    '<label for="lv-pattern">Your pattern</label>' +
+    '<input class="mono" id="lv-pattern" type="text" spellcheck="false" autocomplete="off" placeholder="type your pattern here">' +
+    '<div class="row" style="margin-top:12px">' +
+    '<button id="lv-check" style="flex:0 0 auto">Check</button>' +
+    '<button id="lv-hint" class="ghost" style="flex:0 0 auto">Hint</button>' +
+    '<button id="lv-answer" class="ghost" style="flex:0 0 auto">Show answer</button></div>' +
+    '<div class="msg err" id="lv-error"></div><div class="msg ok" id="lv-ok"></div><div id="lv-result"></div>';
+  $("lv-hint").addEventListener("click", function () { showMsg("lv-ok", "Hint: " + l.hint); });
+  $("lv-answer").addEventListener("click", function () {
+    $("lv-pattern").value = l.solution;
+    showMsg("lv-ok", "One correct answer is in the box. Press Check, then read it piece by piece in the Explain section.");
+  });
+  function check() {
+    var r = checkLevel(l, $("lv-pattern").value);
+    if (!r.ok) { showMsg("lv-error", r.error); $("lv-result").innerHTML = ""; return; }
+    showMsg("lv-error", "");
+    $("lv-result").innerHTML = '<ul class="lines">' + r.lines.map(function (line) {
+      return "<li><span>" + esc(line.text) + '</span><span class="tag ' + (line.pass ? "pass" : "fail") + '">' +
+        (line.pass ? "✓ " : "✗ ") + (line.must ? (line.hit ? "matched" : "did not match") : (line.hit ? "matched but must not" : "correctly refused")) +
+        "</span></li>";
+    }).join("") + "</ul>";
+    if (r.pass) {
+      var wasDone = !!doneLevels[l.id];
+      doneLevels[l.id] = true; saveProgress();
+      var doneNow = LEVELS.filter(function (x) { return doneLevels[x.id]; }).length;
+      showMsg("lv-ok", wasDone ? "Correct again. Well done." :
+        "Level complete! " + doneNow + " / " + LEVELS.length + " — you are now a " + beltFor(doneNow, LEVELS.length) + "." +
+        (doneNow >= LEVELS.length ? " The dojo is yours. Now go read real patterns in the cookbook." : " Pick the next level above."));
+      renderLevelsKeepPanel();
+    } else {
+      showMsg("lv-ok", "");
+    }
+  }
+  $("lv-check").addEventListener("click", check);
+  $("lv-pattern").addEventListener("keydown", function (e) { if (e.key === "Enter") check(); });
+}
+// Refresh progress + level buttons without wiping the panel the student is using.
+function renderLevelsKeepPanel() {
+  var done = LEVELS.filter(function (l) { return doneLevels[l.id]; }).length;
+  $("lv-progress-text").textContent = done + " / " + LEVELS.length;
+  $("lv-belt").textContent = beltFor(done, LEVELS.length);
+  $("lv-bar").style.width = (100 * done / LEVELS.length) + "%";
+  document.querySelectorAll("[data-level]").forEach(function (b) {
+    var idx = Number(b.getAttribute("data-level"));
+    b.className = "level-btn" + (doneLevels[LEVELS[idx].id] ? " done" : "") + (idx === currentLevel ? " current" : "");
+  });
+}
+
+// Cookbook
+$("cook-cards").innerHTML = RECIPES.map(function (r, idx) {
+  return '<div class="card"><h3>' + esc(r.name) + '</h3><div class="pat">' + esc(r.pattern) + "</div>" +
+    "<p>" + esc(r.why) + '</p><p class="limits">Honest limit: ' + esc(r.limits) + "</p>" +
+    '<button class="small ghost" data-try="' + idx + '">Try it in the playground</button> ' +
+    '<button class="small ghost" data-explain="' + idx + '">Explain it</button></div>';
+}).join("");
+document.querySelectorAll("[data-try]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var r = RECIPES[Number(b.getAttribute("data-try"))];
+    $("pg-pattern").value = r.pattern;
+    $("pg-text").value = r.tryText;
+    document.querySelectorAll("#pg-flags input").forEach(function (box) { box.checked = box.value === "g" || box.value === "m"; });
+    runPlayground();
+    document.getElementById("playground").scrollIntoView({ behavior: "smooth" });
+  });
+});
+document.querySelectorAll("[data-explain]").forEach(function (b) {
+  b.addEventListener("click", function () {
+    $("ex-pattern").value = RECIPES[Number(b.getAttribute("data-explain"))].pattern;
+    runExplain();
+    document.getElementById("explain").scrollIntoView({ behavior: "smooth" });
+  });
+});
+
+// Replace
+function runReplace() {
+  var r = replaceText($("rp-pattern").value, "g", $("rp-text").value, $("rp-replacement").value);
+  if (!r.ok) { showMsg("rp-error", r.error); $("rp-out").textContent = ""; $("rp-count").textContent = ""; return; }
+  showMsg("rp-error", "");
+  $("rp-out").textContent = r.result;
+  $("rp-count").textContent = r.count === 0 ? "No matches — nothing replaced." :
+    r.count + (r.count === 1 ? " replacement" : " replacements") + " made.";
+}
+["rp-pattern", "rp-replacement", "rp-text"].forEach(function (id) { $(id).addEventListener("input", runReplace); });
+
+// Cheat sheet
+$("cheat-out").innerHTML = "<table><tr><th>Piece</th><th>Meaning</th></tr>" +
+  CHEAT.map(function (row) { return "<tr><td><code>" + esc(row[0]) + "</code></td><td>" + esc(row[1]) + "</td></tr>"; }).join("") + "</table>";
+
+// Quiz
+var quizAnswered = {};
+$("quiz-out").innerHTML = QUIZ.map(function (q, qi) {
+  return '<div class="quiz-q"><p>' + (qi + 1) + ". " + esc(q.q) + "</p>" +
+    q.choices.map(function (c, ci) {
+      return '<button class="choice" data-q="' + qi + '" data-c="' + ci + '"><code>' + esc(c) + "</code></button>";
+    }).join("") +
+    '<div class="why" id="quiz-why-' + qi + '">' + esc(q.why) + "</div></div>";
+}).join("");
+document.querySelectorAll(".choice").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var qi = Number(b.getAttribute("data-q")), ci = Number(b.getAttribute("data-c"));
+    if (quizAnswered[qi] !== undefined) return;
+    quizAnswered[qi] = ci === QUIZ[qi].answer;
+    document.querySelectorAll('[data-q="' + qi + '"]').forEach(function (other) {
+      var oc = Number(other.getAttribute("data-c"));
+      if (oc === QUIZ[qi].answer) other.classList.add("right");
+      else if (oc === ci) other.classList.add("wrong");
+    });
+    $("quiz-why-" + qi).classList.add("show");
+    var score = Object.keys(quizAnswered).filter(function (k) { return quizAnswered[k]; }).length;
+    $("quiz-score").textContent = score + " / " + QUIZ.length;
+  });
+});
+
+// First paint
+runPlayground();
+runExplain();
+renderLevels();
+runReplace();
+</script>
+</body>
+</html>
